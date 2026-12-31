@@ -198,7 +198,7 @@ function render(top) {
   document.body.classList.toggle('item', !!(item || cat || ask));
   document.documentElement.lang = lang;
   $('main').innerHTML = ask ? viewRequest() : item ? viewItem(item) : cat ? viewCat(cat.id) : viewHome();
-  $('trial').innerHTML = t('trial'); $('place').innerHTML = t('place'); $('title').innerHTML = t('title');
+  $('trial').innerHTML = [t('trial'), t('mt')].filter(Boolean).join('<br>'); $('place').innerHTML = t('place'); $('title').innerHTML = t('title');
   $('qlabel').innerHTML = t('search'); $('q').placeholder = UI.text.ph[lang];
   $('clear').textContent = tp('clear'); $('clear').hidden = !$('q').value;
   document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
@@ -259,7 +259,7 @@ async function loadSheet() {
   } catch (e) { console.warn('スプレッドシートの内容を読み込めませんでした', e); } finally { clearTimeout(timer); }
 }
 
-const load = f => fetch(`data/${f}.json`).then(r => { if (!r.ok) throw Error(f); return r.json(); });
+const load = f => fetch(`data/${f}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(f); return r.json(); });
 Promise.all(['ui', 'items', 'remarks'].map(load)).then(([u, i, r]) => {
   UI = u; ITEMS = i; REMARKS = r;
   UI.cats.forEach(c => CATS[c.id] = c); ITEMS.forEach(prepare);

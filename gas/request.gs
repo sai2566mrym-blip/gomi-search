@@ -1,10 +1,12 @@
 /**
  * ごみ検索ページの受け口です。
  *  1. 住民からの「掲載リクエスト」を「リクエスト」シートに記録し、メールで知らせる
- *  2. 「追加・修正」シートのうち、母語話者の確認が済んだ品目だけをページに渡す
+ *  2. 「追加・修正」シートで「掲載する」にした品目をページに渡す
  * スプレッドシートの 拡張機能 → Apps Script に貼り付けて使います。手順は README.md にあります。
  */
 const NOTIFY = true;      // 新着を、このスクリプトをデプロイしたアカウント自身にメールで知らせる
+// 人による訳の確認を、掲載の条件にするか。'なし' / '有害・危険物だけ' / 'すべて'
+const CHECK = '有害・危険物だけ';
 const DAILY_LIMIT = 200;  // いたずら対策。1日に受け付ける件数の上限
 const REQ = 'リクエスト', ADD = '追加・修正', OLD = '追加品目';
 const LANGS = { ja: '日本語', en: '英語', vi: 'ベトナム語', fil: 'フィリピノ語', id: 'インドネシア語' };
@@ -24,7 +26,7 @@ const ADD_HEAD = ['番号', '状態（自動）', '掲載する', '品目名', '
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('ごみ検索')
     .addItem('① リクエストを「追加・修正」に移す', 'moveRequest')
-    .addItem('② 選んだ行の下訳を作る', 'draft')
+    .addItem('② 選んだ行を4言語に訳す', 'draft')
     .addItem('③ 掲載中の品目を直す', 'editItem')
     .addSeparator()
     .addItem('初期設定（最初の1回だけ）', 'setup')
@@ -72,7 +74,7 @@ function draft() {
     }));
     refresh(s, r);
   }
-  say(cells ? cells + 'か所に下訳を入れました。母語話者の確認後に「確認済み」にチェックしてください。' + (failed ? '失敗：' + failed + 'か所' : '') : failed ? '翻訳できませんでした。時間をおいて試してください。' : '空いている訳はありません。作り直すときは、訳を消してから押してください。');
+  say(cells ? cells + 'か所に訳を入れました。' + '「状態」が「掲載できます」なら載せられます。「〜の確認」と出たら、母語話者の確認が必要です。' + (failed ? '失敗：' + failed + 'か所' : '') : failed ? '翻訳できませんでした。時間をおいて試してください。' : '空いている訳はありません。作り直すときは、訳を消してから押してください。');
 }
 
 /** 掲載中の品目（もとの728品目）を「追加・修正」に呼び出す */
@@ -163,7 +165,8 @@ function problems(v) {
     // もとの728品目で、日本語も訳も変えていない部分は、確認しなおさなくてよい
     const nameSame = o && t(C.name) === o.jp && name === o[l];
     const noteSame = !t(C.note) || (o && t(C.note) === o.note && note === o['note_' + l]);
-    if (!(nameSame && noteSame) && v[C.ok + k - 1] !== true) p.push(LANGS[l] + 'の確認');
+    const need = CHECK === 'すべて' || (CHECK === '有害・危険物だけ' && (t(C.cat) === '有害・危険物' || /有害・危険物|電池|バッテリー|ガス|水銀/.test(t(C.note))));
+    if (need && !(nameSame && noteSame) && v[C.ok + k - 1] !== true) p.push(LANGS[l] + 'の確認');
   });
   return p;
 }

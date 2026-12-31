@@ -121,11 +121,18 @@
    "fil": "Sinusuri pa ng lungsod ang impormasyong ito. Tumawag sa Environment Division bago itapon."
   },
   "trial": {
-   "ja": "[試|ため]しに[作|つく]ったページです。まだ[正式|せいしき]な[案内|あんない]ではありません。[翻訳|ほんやく]は[確認|かくにん]していません。",
-   "en": "This is a trial page, not official guidance yet. The translations have not been checked.",
-   "id": "Ini halaman uji coba, belum panduan resmi. Terjemahannya belum diperiksa.",
-   "vi": "Đây là trang thử nghiệm, chưa phải hướng dẫn chính thức. Bản dịch chưa được kiểm tra.",
-   "fil": "Pagsubok pa lang ang pahinang ito at hindi pa opisyal na gabay. Hindi pa nasusuri ang mga salin."
+   "ja": "[試|ため]しに[作|つく]ったページです。まだ[正式|せいしき]な[案内|あんない]ではありません。",
+   "en": "This is a trial page, not official guidance yet.",
+   "vi": "Đây là trang thử nghiệm, chưa phải hướng dẫn chính thức.",
+   "fil": "Pagsubok pa lang ang pahinang ito at hindi pa opisyal na gabay.",
+   "id": "Ini halaman uji coba, belum panduan resmi."
+  },
+  "mt": {
+   "ja": "",
+   "en": "Translated by machine (AI and Google Translate). There may be mistakes. If in doubt, follow the Japanese.",
+   "vi": "Trang này được dịch bằng máy (AI và Google Dịch) nên có thể có lỗi. Nếu không chắc, hãy theo bản tiếng Nhật.",
+   "fil": "Isinalin ito ng makina (AI at Google Translate) kaya maaaring may mali. Kung hindi sigurado, sundin ang Hapon.",
+   "id": "Diterjemahkan oleh mesin (AI dan Google Terjemahan), jadi mungkin ada kesalahan. Jika ragu, ikuti teks bahasa Jepang."
   },
   "days": {
    "ja": "[集|あつ]める[曜日|ようび]は、[住|す]んでいるところで[違|ちが]います。",
@@ -226,11 +233,11 @@
    "id": "Minta barang ditambahkan"
   },
   "reqLead": {
-   "ja": "[環境共生課|かんきょうきょうせいか]に[送|おく]ります。[内容|ないよう]と[翻訳|ほんやく]を[確認|かくにん]してからのせるので、[時間|じかん]がかかります。[返事|へんじ]はありません。[急|いそ]ぐときは[電話|でんわ]してください。",
-   "en": "This goes to the city's Environment Division. We check the content and translations first, so it takes time to appear. You will not get a reply. If it is urgent, please call.",
-   "vi": "Nội dung sẽ gửi đến Phòng Môi trường thành phố. Chúng tôi kiểm tra nội dung và bản dịch trước nên sẽ mất thời gian. Bạn sẽ không nhận được trả lời. Nếu gấp, hãy gọi điện.",
-   "fil": "Ipapadala ito sa Environment Division ng lungsod. Susuriin muna ang nilalaman at salin kaya matatagalan bago ito lumabas. Walang sagot na matatanggap. Kung apurahan, tumawag.",
-   "id": "Ini dikirim ke Bagian Lingkungan kota. Isi dan terjemahannya diperiksa dulu, jadi perlu waktu sampai muncul. Tidak ada balasan. Jika mendesak, silakan telepon."
+   "ja": "[環境共生課|かんきょうきょうせいか]に[送|おく]ります。[内容|ないよう]を[確認|かくにん]してからのせるので、[時間|じかん]がかかります。[返事|へんじ]はありません。[急|いそ]ぐときは[電話|でんわ]してください。",
+   "en": "This goes to the city's Environment Division. We check the content first, so it takes time to appear. You will not get a reply. If it is urgent, please call.",
+   "vi": "Nội dung sẽ gửi đến Phòng Môi trường thành phố. Chúng tôi kiểm tra nội dung trước nên sẽ mất thời gian. Bạn sẽ không nhận được trả lời. Nếu gấp, hãy gọi điện.",
+   "fil": "Ipapadala ito sa Environment Division ng lungsod. Susuriin muna ang nilalaman kaya matatagalan bago ito lumabas. Walang sagot na matatanggap. Kung apurahan, tumawag.",
+   "id": "Ini dikirim ke Bagian Lingkungan kota. Isinya diperiksa dulu, jadi perlu waktu sampai muncul. Tidak ada balasan. Jika mendesak, silakan telepon."
   },
   "reqName": {
    "ja": "ごみの[名前|なまえ]",
