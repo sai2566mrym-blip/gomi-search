@@ -7,7 +7,7 @@ const ruby = s => !furi ? esc(plain(s)) : esc(s).replace(/\[([^|\]]+)\|([^\]]+)\
 const plain = s => s.replace(/\[([^|\]]+)\|[^\]]+\]/g, '$1');
 const kana = s => s.replace(/\[[^|\]]+\|([^\]]+)\]/g, '$1');
 
-let UI, ITEMS, REMARKS, CATS = {}, lang = 'ja', shown = 30, furi = false;
+let UI, ITEMS, REMARKS, DAYS, CATS = {}, town = null, lang = 'ja', shown = 30, furi = false;
 const t = k => ruby(UI.text[k][lang]);
 // 文中の（日本語）が途中で折り返さないようにする
 const text = s => ruby(s).replace(/\([^()]*[\u3040-\u30ff\u4e00-\u9fff][^()]*\)[.,]?/g, m => m.length < 22 && !m.includes('<') ? `<span class="nw">${m}</span>` : m);
@@ -156,9 +156,93 @@ async function sendRequest() {
   render(true);
 }
 
+// ---- 集める日 ----
+// 計算は days.js。選んだ町内は、このスマートフォンの中だけに残す
+const DOW_JA = ['日|にち', '月|げつ', '火|か', '水|すい', '木|もく', '金|きん', '土|ど'];
+const DAY_JA = ',ついたち,ふつか,みっか,よっか,いつか,むいか,なのか,ようか,ここのか,とおか,,,,じゅうよっか,,,,,,はつか,,,,にじゅうよっか'.split(',');
+const NTH_EN = ['', '1st', '2nd', '3rd', '4th', '5th'];
+const BINS = ['B', 'L', 'H', 'P', 'C', 'E', 'N'];  // 集める場所に出すごみ。T は L と、S・D は N と同じ日
+const intl = (day, o) => new Intl.DateTimeFormat({ en: 'en-US' }[lang] || lang, { timeZone: 'UTC', ...o }).format(new Date(day));
+const dowName = (w, short) => lang === 'ja' ? (short ? DOW_JA[w][0] : `[${DOW_JA[w][0]}曜日|${DOW_JA[w].slice(2)}ようび]`) : intl(Days.add('2023-01-01', w), { weekday: short ? 'short' : 'long' });
+function dateName(day) {
+  const m = +day.slice(5, 7), d = +day.slice(8);
+  return lang === 'ja' ? `${m}[月|がつ]${DAY_JA[d] ? `[${d}日|${DAY_JA[d]}]` : `${d}[日|にち]`}（${dowName(Days.dow(day))}）` : intl(day, { weekday: 'long', month: 'long', day: 'numeric' });
+}
+// 今日・明日は言葉も付ける
+function dayLabel(day, now) {
+  const near = day === now.day ? 'today' : day === Days.add(now.day, 1) ? 'tomorrow' : '';
+  return (near ? `<span class="near">${t(near)}</span> ` : '') + ruby(dateName(day));
+}
+const areaOf = x => DAYS.areas.find(a => a.jp === x.g);
+const townName = x => lang === 'ja' ? ruby(x.ja) : `<span lang="ja">${esc(x.jp)}</span> ${esc(x.en)}`;
+const ruleNow = () => town && Days.rule(DAYS.years, town.a, Days.now().day);
+// 「火・木・土」や「毎月第2水曜日」
+function daysOf(c, r) {
+  const k = Days.key(c);
+  if (k === 'N') return { text: UI.text.nth[lang].replace('{n}', lang === 'en' ? NTH_EN[r.paper.nth] : r.paper.nth).replace('{d}', dowName(r.paper.day)), jp: `第${r.paper.nth}${DOW_JA[r.paper.day][0]}曜日` };
+  const ws = Object.keys(r.week).map(Number).filter(w => r.week[w].includes(k)).sort();
+  return { text: ws.map(w => dowName(w)).join(lang === 'ja' ? '、' : ', '), jp: ws.map(w => DOW_JA[w][0]).join('・') + (ws.length === 1 ? '曜日' : '') };
+}
+const cityDays = () => `<p class="shops"><a href="${esc(UI.contacts.calendar)}">${t('daysLink')}</a></p>`;
+const pickBox = () => `<section class="when"><h2>${t('whenTitle')}</h2><p>${t('pickWhy')}</p><a class="go" href="#town">${t('pick')}</a></section>`;
+const myTown = () => `<p class="my"><span>${townName(town)}</span> <a href="#town">${t('change')}</a></p>`;
+// 品目と分別のページに出す「出す日」
+function whenBox(c) {
+  if (!BINS.includes(Days.key(c))) return '';
+  if (!town) return pickBox();
+  const r = ruleNow(), now = Days.now();
+  if (!r) return `<section class="when"><h2>${t('whenTitle')}</h2><p>${t('days')}</p>${cityDays()}</section>`;
+  const d = daysOf(c, r), { day, off } = Days.next(DAYS.years, town.a, c, now);
+  return `<section class="when"><h2>${t('whenTitle')}</h2>${myTown()}
+  <p class="dow">${ruby(d.text)}${lang === 'ja' ? '' : ` <span lang="ja">（${esc(d.jp)}）</span>`}</p>
+  ${day ? `<div class="next"><small>${t('whenNext')}</small><b>${dayLabel(day, now)}</b><small>${t('by8')}</small></div>` : cityDays()}
+  ${off.slice(0, 3).map(x => `<p class="off">${ruby(UI.text.skip[lang].replace('{d}', dateName(x)))}</p>`).join('')}</section>`;
+}
+const catList = p => p.cats.length ? `<ul class="bins">${p.cats.map(c => `<li><a href="#c-${c.toLowerCase()}">${picture(c)}<span>${ruby(binName(c))}</span></a></li>`).join('')}</ul>` : `<p class="nocol">${t('noCol')}</p>`;
+// 古紙は3種類を1つにまとめて出す
+const binName = c => c === 'N' ? CATS.N.name[lang].replace(/\s*[（(].*$/, '') : CATS[c].name[lang];
+const week = now => [...Array(7).keys()].map(n => Days.add(now.day, n)).map(day => ({ day, p: Days.plan(DAYS.years, town.a, day) })).filter(x => x.p);
+function homeDays() {
+  if (!town) return pickBox();
+  const now = Days.now(), list = week(now);
+  if (!list.length) return `<section class="when"><h2>${t('whenTitle')}</h2>${myTown()}<p>${t('days')}</p>${cityDays()}</section>`;
+  const card = ({ day, p }, n) => `<div class="day${n ? '' : ' now'}"><h3>${t(n ? 'tomorrow' : 'today')} <small>${ruby(dateName(day))}</small></h3>${catList(p)}${!n && now.past && p.cats.length ? `<p class="late">${t('past8')}</p>` : ''}</div>`;
+  return `<section><h2>${t('whenTitle')}</h2>${myTown()}<div class="two">${list.slice(0, 2).map(card).join('')}</div>
+  <a class="strip" href="#days" aria-label="${esc(tp('weekLink'))}">${list.map(({ day, p }) => `<span class="${Days.dow(day) === 0 || p.closed ? 'red' : ''}"><b>${esc(dowName(Days.dow(day), true))}</b><i>${+day.slice(8)}</i>${p.cats.map(picture).join('') || '<em>–</em>'}</span>`).join('')}</a>
+  <p class="shops"><a href="#days">${t('weekLink')}</a></p></section>`;
+}
+function viewDays() {
+  const back = `<button class="back" id="back">${t('back')}</button><h1 class="page">${t('whenTitle')}</h1>`, r = ruleNow(), now = Days.now();
+  if (!r) return `${back}${town ? `${myTown()}<p>${t('days')}</p>${cityDays()}` : pickBox()}`;
+  const off = r.closed.filter(d => d >= now.day);
+  return `${back}${myTown()}<p>${t('by8')}</p>
+  <section><h2>${t('week')}</h2>${week(now).map(({ day, p }) => `<div class="line"><h3>${dayLabel(day, now)}</h3>${catList(p)}${day === now.day && now.past && p.cats.length ? `<p class="late">${t('past8')}</p>` : ''}</div>`).join('')}</section>
+  <section><h2>${t('byType')}</h2><ul class="rows">${BINS.map(c => { const d = daysOf(c, r); return `<li><a href="#c-${c.toLowerCase()}">${picture(c)}<span><b>${ruby(binName(c))}</b><small>${ruby(d.text)}${lang === 'ja' ? '' : ` <span lang="ja">（${esc(d.jp)}）</span>`}</small></span></a></li>`; }).join('')}</ul></section>
+  ${off.length ? `<section><h2>${t('offDays')}</h2><ul class="offs">${off.map(d => `<li>${ruby(dateName(d))}</li>`).join('')}</ul></section>` : ''}
+  <section>${cityDays()}</section>`;
+}
+function viewTown() {
+  const btn = x => `<li><button type="button" data-town="${esc(x.jp)}" data-find="${esc(fold([x.jp, x.kana, x.en, x.g, areaOf(x).kana, areaOf(x).en].join(' ')))}"${town === x ? ' aria-pressed="true"' : ''}><b lang="ja">${esc(x.jp)}</b><small>${esc(lang === 'ja' ? x.kana : x.en)}</small></button></li>`;
+  return `<button class="back" id="back">${t('back')}</button><h1 class="page">${t('pick')}</h1><p>${t('pickLead')}</p>
+  <div id="towns"><label for="tfind">${t('pickFind')}</label><input id="tfind" type="search" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <p id="tnone" hidden>${t('pickNone')}</p>
+  ${DAYS.areas.map(a => `<section><h2><span lang="ja">${esc(a.jp)}</span> <small>${esc(lang === 'ja' ? a.kana : a.en)}</small></h2><ul class="towns">${DAYS.towns.filter(x => x.g === a.jp).map(btn).join('')}</ul></section>`).join('')}</div>
+  <p class="shops">${t('pickSave')}</p>`;
+}
+function findTown(q) {
+  const w = fold(q).replace(/[\s-]/g, '');
+  let any = false;
+  document.querySelectorAll('#towns section').forEach(s => {
+    let hit = false;
+    s.querySelectorAll('li').forEach(li => { const ok = li.firstChild.dataset.find.replace(/[\s-]/g, '').includes(w); li.hidden = !ok; hit = hit || ok; });
+    s.hidden = !hit; any = any || hit;
+  });
+  $('tnone').hidden = any;
+}
+
 function viewHome() {
   const q = $('q').value;
-  if (!q.trim()) return `<section><h2>${t('popular')}</h2><ul class="quick">${UI.popular.map(n => ITEMS.find(i => i.n === n)).filter(Boolean).map(i => `<li><a href="#i-${i.n}"><span>${ruby(itemName(i).replace(/\s*[（(].*$/, ''))}</span></a></li>`).join('')}</ul></section>${shelf()}`;
+  if (!q.trim()) return `${homeDays()}<section><h2>${t('popular')}</h2><ul class="quick">${UI.popular.map(n => ITEMS.find(i => i.n === n)).filter(Boolean).map(i => `<li><a href="#i-${i.n}"><span>${ruby(itemName(i).replace(/\s*[（(].*$/, ''))}</span></a></li>`).join('')}</ul></section>${shelf()}`;
   const { list, near } = search(q);
   if (!list.length) return `<p class="msg">${t('none')}</p>${reqLink()}${shelf()}`;
   return `<section><h2>${near ? t('near') : count(list.length)}</h2>${rows(list)}</section>${reqLink()}`;
@@ -166,7 +250,7 @@ function viewHome() {
 function viewCat(id) {
   const c = CATS[id], list = ITEMS.filter(i => i.c === id);
   return `<button class="back" id="back">${t('back')}</button><div class="answer" style="${paint(id)}"><div><h1>${ruby(c.name[lang])}</h1><p class="jp" lang="ja">${lang === 'ja' ? '' : esc(c.jp)}</p></div>${picture(id)}</div>
-  <section>${steps(c)}</section>${contacts(c.fac ? [c.fac] : [])}<section><h2>${count(list.length)}</h2>${rows(list)}</section>`;
+  ${whenBox(id)}<section>${steps(c)}</section>${contacts(c.fac ? [c.fac] : [])}<section><h2>${count(list.length)}</h2>${rows(list)}</section>`;
 }
 const steps = (c, wait) => `<h2>${t('how')}</h2><ol class="steps">${c.how[lang].slice(0, wait && c.id === 'K' ? 2 : 9).map(s => `<li>${text(s)}</li>`).join('')}</ol>${['B', 'L', 'T'].includes(c.id) ? `<p class="shops"><a href="${esc(UI.contacts.shops)}">${t('shops')}</a></p>` : ''}`;
 function contacts(links) {
@@ -186,18 +270,18 @@ function viewItem(i) {
   <div class="answer" style="${paint(i.c)}"><div><h1>${ruby(itemName(i))}</h1><p class="cat">${ruby(c.name[lang])}</p>${lang === 'ja' ? '' : `<p class="jp" lang="ja">${esc(c.jp)}</p>`}</div>${picture(i.c)}</div>
   ${i.p ? `<section class="hold"><h2>${t('pending')}</h2><p>${t('pendingText')}</p></section>` : ''}
   ${i.r.length ? `<section><h2>${t('note')}</h2><ul class="notes">${i.r.map(r => `<li${REMARKS[r].hot ? ' class="hot"' : ''}>${text(REMARKS[r][lang])}</li>`).join('')}</ul></section>` : ''}
+  ${i.p ? '' : whenBox(i.c)}
   <section>${steps(c, i.p)}</section>
   ${contacts(i.l)}
-  ${lang === 'ja' ? '' : `<section><h2>${t('show')}</h2><p class="jpname" lang="ja">${esc(i.jp)}</p></section>`}
-  ${['K', 'F', 'G', 'X'].includes(i.c) ? '' : `<section class="days"><p>${t('days')}</p><a href="${esc(UI.contacts.calendar)}">${t('daysLink')}</a></section>`}`;
+  ${lang === 'ja' ? '' : `<section><h2>${t('show')}</h2><p class="jpname" lang="ja">${esc(i.jp)}</p></section>`}`;
 }
 function render(top) {
   const [, kind, id] = location.hash.match(/^#([ic])-(\w+)$/) || [];
-  const ask = location.hash === '#request';
+  const ask = location.hash === '#request', page = { '#town': viewTown, '#days': viewDays }[location.hash];
   const item = kind === 'i' && ITEMS.find(i => i.n === +id), cat = kind === 'c' && CATS[id.toUpperCase()];
-  document.body.classList.toggle('item', !!(item || cat || ask));
+  document.body.classList.toggle('item', !!(item || cat || ask || page));
   document.documentElement.lang = lang;
-  $('main').innerHTML = ask ? viewRequest() : item ? viewItem(item) : cat ? viewCat(cat.id) : viewHome();
+  $('main').innerHTML = page ? page() : ask ? viewRequest() : item ? viewItem(item) : cat ? viewCat(cat.id) : viewHome();
   $('trial').innerHTML = [t('trial'), t('mt')].filter(Boolean).join('<br>'); $('place').innerHTML = t('place'); $('title').innerHTML = t('title');
   $('qlabel').innerHTML = t('search'); $('q').placeholder = UI.text.ph[lang];
   $('clear').textContent = tp('clear'); $('clear').hidden = !$('q').value;
@@ -255,13 +339,14 @@ async function loadSheet() {
       i.ja = old && old.jp === x.jp ? old.ja : x.kana && /[一-龥々]/.test(x.jp) && !/[[\]|]/.test(x.jp + x.kana) ? `[${x.jp}|${x.kana}]` : x.jp;
       prepare(i); if (old) ITEMS[at] = i; else ITEMS.push(i); changed++;
     }
-    if (changed && location.hash !== '#request') render();
+    if (changed && !['#request', '#town'].includes(location.hash)) render();
   } catch (e) { console.warn('スプレッドシートの内容を読み込めませんでした', e); } finally { clearTimeout(timer); }
 }
 
 const load = f => fetch(`data/${f}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(f); return r.json(); });
-Promise.all(['ui', 'items', 'remarks'].map(load)).then(([u, i, r]) => {
-  UI = u; ITEMS = i; REMARKS = r;
+Promise.all(['ui', 'items', 'remarks', 'days'].map(load)).then(([u, i, r, d]) => {
+  UI = u; ITEMS = i; REMARKS = r; DAYS = d;
+  try { const x = localStorage.getItem('gomi-town'); town = DAYS.towns.find(t => t.jp === x) || null; } catch {}
   UI.cats.forEach(c => CATS[c.id] = c); ITEMS.forEach(prepare);
   lang = pickLang(); furi = UI.furigana;
   try { const f = localStorage.getItem('gomi-furigana'); if (f) furi = f === '1'; } catch {}
@@ -274,15 +359,29 @@ Promise.all(['ui', 'items', 'remarks'].map(load)).then(([u, i, r]) => {
   $('clear').onclick = () => { $('q').value = ''; render(); $('q').focus(); };
   let inside = 0;
   $('main').onclick = e => {
+    const pick = e.target.closest('[data-town]');
+    if (pick) {
+      town = DAYS.towns.find(x => x.jp === pick.dataset.town);
+      try { localStorage.setItem('gomi-town', town.jp); } catch {}
+      inside ? history.back() : location.hash = 'top';
+      return;
+    }
     if (e.target.closest('#more')) { shown += 60; render(); }
     if (e.target.closest('#back')) inside ? history.back() : location.hash = 'top';
   };
-  $('main').oninput = e => { if (e.target.id === 'rname') req.name = e.target.value; if (e.target.name === 'mat') req.mat = e.target.value; };
+  $('main').oninput = e => { if (e.target.id === 'tfind') findTown(e.target.value); if (e.target.id === 'rname') req.name = e.target.value; if (e.target.name === 'mat') req.mat = e.target.value; };
   $('main').onsubmit = e => { e.preventDefault(); sendRequest(); };
   if (location.hash === '#request') req.name = $('q').value;
   addEventListener('hashchange', () => { inside = 1;
     if (location.hash === '#request') Object.assign(req, { name: $('q').value.trim(), mat: '', state: '' });
     shown = 30; render(true); });
+  // 開いたままで日付や8時をまたいだら、表示を直す
+  let seen = JSON.stringify(Days.now());
+  document.addEventListener('visibilitychange', () => {
+    const s = JSON.stringify(Days.now());
+    if (document.hidden || s === seen) return;
+    seen = s; if (!['#request', '#town'].includes(location.hash)) render();
+  });
   render();
   loadSheet();
 }).catch(() => { $('main').textContent = 'データを読み込めませんでした。 Could not load the data. Please reload the page.'; });

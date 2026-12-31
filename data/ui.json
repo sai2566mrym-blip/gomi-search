@@ -148,6 +148,146 @@
    "vi": "Xem ngày thu gom (trang của thành phố, tiếng Nhật)",
    "fil": "Tingnan ang araw ng koleksiyon (pahina ng lungsod, Hapon)"
   },
+  "whenTitle": {
+   "ja": "[出|だ]す[日|ひ]",
+   "en": "When to put it out",
+   "vi": "Ngày vứt",
+   "fil": "Araw ng paglalabas",
+   "id": "Hari membuang"
+  },
+  "whenNext": {
+   "ja": "[次|つぎ]に[出|だ]せる[日|ひ]",
+   "en": "Next day",
+   "vi": "Ngày tiếp theo",
+   "fil": "Susunod na araw",
+   "id": "Hari berikutnya"
+  },
+  "by8": {
+   "ja": "[朝|あさ]8[時|じ]までに[出|だ]します",
+   "en": "Put it out by 8:00 a.m.",
+   "vi": "Mang ra trước 8:00 sáng",
+   "fil": "Ilabas bago mag-8:00 ng umaga",
+   "id": "Keluarkan sebelum pukul 8:00 pagi"
+  },
+  "today": {
+   "ja": "[今日|きょう]",
+   "en": "Today",
+   "vi": "Hôm nay",
+   "fil": "Ngayon",
+   "id": "Hari ini"
+  },
+  "tomorrow": {
+   "ja": "[明日|あした]",
+   "en": "Tomorrow",
+   "vi": "Ngày mai",
+   "fil": "Bukas",
+   "id": "Besok"
+  },
+  "noCol": {
+   "ja": "[集|あつ]めません",
+   "en": "No collection",
+   "vi": "Không thu gom",
+   "fil": "Walang koleksiyon",
+   "id": "Tidak ada pengumpulan"
+  },
+  "past8": {
+   "ja": "8[時|じ]を[過|す]ぎたので、[今日|きょう]はもう[出|だ]せません。",
+   "en": "It is past 8:00 a.m. Do not put it out today.",
+   "vi": "Đã quá 8:00 sáng. Hôm nay không vứt nữa.",
+   "fil": "Lampas na sa 8:00 ng umaga. Huwag nang maglabas ngayon.",
+   "id": "Sudah lewat pukul 8:00 pagi. Jangan keluarkan hari ini."
+  },
+  "skip": {
+   "ja": "{d}は[休|やす]みです。[集|あつ]めません。",
+   "en": "No collection on {d} (holiday).",
+   "vi": "{d}: nghỉ, không thu gom.",
+   "fil": "Walang koleksiyon sa {d} (holiday).",
+   "id": "{d}: libur, tidak ada pengumpulan."
+  },
+  "nth": {
+   "ja": "[毎月|まいつき][第|だい]{n}{d}",
+   "en": "{n} {d} of every month",
+   "vi": "{d} lần thứ {n} trong tháng",
+   "fil": "Ika-{n} {d} ng buwan",
+   "id": "{d} ke-{n} setiap bulan"
+  },
+  "week": {
+   "ja": "1[週間|しゅうかん]のごみ",
+   "en": "Next 7 days",
+   "vi": "7 ngày tới",
+   "fil": "Susunod na 7 araw",
+   "id": "7 hari ke depan"
+  },
+  "weekLink": {
+   "ja": "[集|あつ]める[日|ひ]をくわしく[見|み]る",
+   "en": "See all collection days",
+   "vi": "Xem tất cả ngày thu gom",
+   "fil": "Tingnan ang lahat ng araw ng koleksiyon",
+   "id": "Lihat semua hari pengumpulan"
+  },
+  "byType": {
+   "ja": "ごみの[種類|しゅるい]と[曜日|ようび]",
+   "en": "Days for each type",
+   "vi": "Ngày của từng loại rác",
+   "fil": "Araw ng bawat uri",
+   "id": "Hari untuk tiap jenis"
+  },
+  "offDays": {
+   "ja": "[集|あつ]めない[日|ひ]（[休|やす]み）",
+   "en": "Holidays with no collection",
+   "vi": "Ngày nghỉ, không thu gom",
+   "fil": "Mga holiday na walang koleksiyon",
+   "id": "Hari libur tanpa pengumpulan"
+  },
+  "pick": {
+   "ja": "[住|す]んでいるところを[選|えら]ぶ",
+   "en": "Choose your neighborhood",
+   "vi": "Chọn khu bạn sống",
+   "fil": "Piliin ang iyong lugar",
+   "id": "Pilih lingkungan Anda"
+  },
+  "pickWhy": {
+   "ja": "[選|えら]ぶと、ごみを[出|だ]す[日|ひ]がわかります。",
+   "en": "See which days to put out your trash.",
+   "vi": "Để xem ngày vứt rác ở nơi bạn sống.",
+   "fil": "Para makita ang mga araw ng paglalabas ng basura.",
+   "id": "Untuk melihat hari membuang sampah di tempat Anda."
+  },
+  "pickLead": {
+   "ja": "[住所|じゅうしょ]の「[小千谷市|おぢやし]」の[次|つぎ]にある[名前|なまえ]を[見|み]てください。わからないときは、[近|ちか]くの[人|ひと]や[大家|おおや]さんに[聞|き]いてください。",
+   "en": "Look at the name after 小千谷市 (Ojiya City) in your address. If you are not sure, ask a neighbor or your landlord.",
+   "vi": "Hãy xem tên đứng sau chữ 小千谷市 (thành phố Ojiya) trong địa chỉ của bạn. Nếu không rõ, hãy hỏi hàng xóm hoặc chủ nhà.",
+   "fil": "Tingnan ang pangalan pagkatapos ng 小千谷市 (Lungsod ng Ojiya) sa iyong address. Kung hindi sigurado, magtanong sa kapitbahay o may-ari ng bahay.",
+   "id": "Lihat nama setelah 小千谷市 (Kota Ojiya) di alamat Anda. Jika tidak yakin, tanyakan kepada tetangga atau pemilik rumah."
+  },
+  "pickFind": {
+   "ja": "[名前|なまえ]で[探|さが]す",
+   "en": "Search by name",
+   "vi": "Tìm theo tên",
+   "fil": "Hanapin ayon sa pangalan",
+   "id": "Cari nama"
+  },
+  "pickNone": {
+   "ja": "[見|み]つかりません。[環境共生課|かんきょうきょうせいか]に[電話|でんわ]してください。",
+   "en": "Not found. Please call the Environment Division below.",
+   "vi": "Không tìm thấy. Hãy gọi Phòng Môi trường ở bên dưới.",
+   "fil": "Hindi makita. Tumawag sa Environment Division sa ibaba.",
+   "id": "Tidak ditemukan. Hubungi Bagian Lingkungan di bawah."
+  },
+  "pickSave": {
+   "ja": "[選|えら]んだところは、このスマートフォンの[中|なか]だけに[残|のこ]ります。[市|し]には[送|おく]りません。",
+   "en": "Your choice is saved only on this phone. It is not sent to the city.",
+   "vi": "Lựa chọn chỉ được lưu trên điện thoại này, không gửi cho thành phố.",
+   "fil": "Sa teleponong ito lang naka-save ang pinili mo. Hindi ito ipinapadala sa lungsod.",
+   "id": "Pilihan Anda hanya disimpan di ponsel ini, tidak dikirim ke kota."
+  },
+  "change": {
+   "ja": "かえる",
+   "en": "Change",
+   "vi": "Đổi",
+   "fil": "Palitan",
+   "id": "Ubah"
+  },
   "ask": {
    "ja": "わからないとき",
    "en": "Need help?",
