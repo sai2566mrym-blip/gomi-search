@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>小千谷市 ごみの出し方 多言語検索（試作）</title>
+<meta name="claude:search" content="小千谷市のごみの出し方を5つの言語で検索する試作ページ。品名を入力すると、分別区分、袋の種類、出し方、注意点が表示されます。Multilingual garbage sorting search for Ojiya City, prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="trial" id="trial"></p>
+<header>
+  <div class="wrap">
+    <nav id="langs" aria-label="Language"></nav>
+    <button type="button" id="furi" hidden></button>
+    <div class="hero">
+      <div>
+        <p id="place"></p>
+        <h1 id="title">ごみの出し方</h1>
+      </div>
+      <div class="pair" id="pair" aria-hidden="true"></div>
+    </div>
+    <form id="form" role="search">
+      <label for="q" id="qlabel"></label>
+      <div class="field">
+        <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <button type="button" id="clear" hidden></button>
+      </div>
+    </form>
+  </div>
+</header>
+<main class="wrap" id="main" aria-live="polite"></main>
+<footer class="wrap" id="foot"></footer>
+<noscript>JavaScriptを有効にしてください。 Please turn on JavaScript.</noscript>
+<script src="app.js"></script>
+</body>
+</html>
