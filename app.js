@@ -257,13 +257,15 @@ function contacts(links) {
   const K = UI.contacts;
   return links.map(l => {
     const who = x => (lang === 'ja' ? `<b>${ruby(x.name.ja)}</b>` : `<b>${esc(x.name[lang])}</b><span class="co" lang="ja">${esc(x.jp)}</span>`) + tel(x);
-    if (l === 'vendors') return `<section><h2>${t('vendors')}</h2><ul class="contact">${K.vendors.map(v => `<li>${who(v)}</li>`).join('')}</ul></section>`;
+    if (l === 'vendors' || l === 'kaden') return `<section><h2>${t('vendors')}</h2><ul class="contact">${(l === 'kaden' ? [...K.vendors, ...K.kaden] : K.vendors).map(v => `<li>${who(v)}</li>`).join('')}</ul></section>`;
     if (l === 'pc') return `<section><h2>${t('pc')}</h2><ul class="contact"><li>${who(K.pc)}<br><a href="${esc(K.pc.url)}">${esc(K.pc.url)}</a></li></ul></section>`;
     return `<section><h2>${t('facility')}</h2><ul class="contact"><li>${who(K[l])}<p>${t('facHours')}</p></li></ul></section>`;
   }).join('');
 }
 function viewItem(i) {
   let c = CATS[i.c];
+  // 羽毛布団のように切ってはいけないものには、「切って袋に入れる」の案内を出さない
+  const note = i.r.map(r => plain(REMARKS[r].ja)).join(''), whole = /切らない|切らずに/.test(note) && !/切って/.test(note);
   // パソコンは「市で処理できないごみ」だが、処理場への持ち込みはできる
   if (i.c === 'X' && i.l.includes('pc')) c = { ...c, how: { [lang]: [CATS.K.how[lang][0], c.how[lang][1]] } };
   return `<button class="back" id="back">${t('back')}</button>
@@ -271,7 +273,7 @@ function viewItem(i) {
   ${i.p ? `<section class="hold"><h2>${t('pending')}</h2><p>${t('pendingText')}</p></section>` : ''}
   ${i.r.length ? `<section><h2>${t('note')}</h2><ul class="notes">${i.r.map(r => `<li${REMARKS[r].hot ? ' class="hot"' : ''}>${text(REMARKS[r][lang])}</li>`).join('')}</ul></section>` : ''}
   ${i.p ? '' : whenBox(i.c)}
-  <section>${steps(c, i.p)}</section>
+  <section>${steps(c, i.p || whole)}</section>
   ${contacts(i.l)}
   ${lang === 'ja' ? '' : `<section><h2>${t('show')}</h2><p class="jpname" lang="ja">${esc(i.jp)}</p></section>`}`;
 }
@@ -316,7 +318,8 @@ function noteOf(note, rubyOf) {
 }
 function linksOf(c, note, isNew) {
   const ja = note ? note.ja : '', l = [];
-  if (/許可した会社|許可業者/.test(ja) || (isNew && c.id === 'X' && !ja)) l.push('vendors');
+  if (/家電4品目|法律でリサイクル/.test(ja)) l.push('kaden');
+  else if (/許可した会社|許可業者/.test(ja) || (isNew && c.id === 'X' && !ja)) l.push('vendors');
   if (/リネットジャパン/.test(ja)) l.push('pc');
   if (c.fac) l.push(c.fac); else if (/処理場/.test(ja)) l.push(c.id === 'B' ? 'tokimizu' : 'ohara');
   if (/クリーンスポット/.test(ja) && !l.includes('ohara')) l.push('ohara');

@@ -38,7 +38,9 @@ for r in rows('items.csv'):
     for l in LANGS[1:]:
         if not r[l].strip(): errors.append(f"{no} {r['品目名']}: {l} の訳が空欄")
     links = []
-    if any('許可業者' in k for k in keys): links.append('vendors')
+    # 家電4品目だけを扱う会社（ui.json の contacts.kaden）があるので、分ける
+    if any('家電4品目' in k for k in keys): links.append('kaden')
+    elif any('許可業者' in k for k in keys): links.append('vendors')
     if 'パソコンの処分方法' in keys: links += ['pc', 'ohara']
     fac = name[c]['fac'] or ''
     if not fac and any('直接搬入' in k or '処理場へ' in k or 'クリーンスポット' in k for k in keys):

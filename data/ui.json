@@ -1101,6 +1101,19 @@
     "tel": "0258-82-6721"
    }
   ],
+  "kaden": [
+   {
+    "jp": "（株）吉田鋼業",
+    "name": {
+     "ja": "（[株|かぶ]）[吉田鋼業|よしだこうぎょう]",
+     "en": "Yoshida Kogyo",
+     "vi": "Yoshida Kogyo",
+     "fil": "Yoshida Kogyo",
+     "id": "Yoshida Kogyo"
+    },
+    "tel": "0258-82-9142"
+   }
+  ],
   "pc": {
    "jp": "リネットジャパンリサイクル（株）",
    "name": {
