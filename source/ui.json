@@ -84,7 +84,7 @@
 "vendors":[{"jp":"（有）小千谷清掃社","name":{"ja": "（有）[小千谷清掃社|おぢやせいそうしゃ]", "en": "Ojiya Seisosha", "vi": "Ojiya Seisosha", "fil": "Ojiya Seisosha", "id": "Ojiya Seisosha"},"tel":"0258-82-6181"},{"jp":"（有）中越清掃社","name":{"ja": "（有）[中越清掃社|ちゅうえつせいそうしゃ]", "en": "Chuetsu Seisosha", "vi": "Chuetsu Seisosha", "fil": "Chuetsu Seisosha", "id": "Chuetsu Seisosha"},"tel":"0258-82-2955"},{"jp":"（有）保科産業","name":{"ja": "（有）[保科産業|ほしなさんぎょう]", "en": "Hoshina Sangyo", "vi": "Hoshina Sangyo", "fil": "Hoshina Sangyo", "id": "Hoshina Sangyo"},"tel":"0258-82-6721"}],
 "pc":{"jp":"リネットジャパンリサイクル（株）","name":{"ja": "リネットジャパンリサイクル（[株|かぶ]）", "en": "Renet Japan Recycle", "vi": "Renet Japan Recycle", "fil": "Renet Japan Recycle", "id": "Renet Japan Recycle"},"tel":"0570-085-800","url":"https://www.renet.jp"}},
 "request":{
-"url":"",
+"url": "https://script.google.com/macros/s/AKfycbwvQekTeQ60RQrr2KG4xKdfUc4whf8m3WvFKyKwcK1ZQmISOnTK-xNo3j-I6WXy37QZ/exec",
 "materials":[
 {"jp":"プラスチック","name":{"ja": "プラスチック", "en": "Plastic", "vi": "Nhựa", "fil": "Plastik", "id": "Plastik"}},
 {"jp":"金属","name":{"ja": "[金属|きんぞく]", "en": "Metal", "vi": "Kim loại", "fil": "Metal", "id": "Logam"}},
